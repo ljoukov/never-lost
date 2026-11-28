@@ -173,9 +173,9 @@ export default function Staff({ onShare }) {
   }
 
   return (
-    <div className="staff">
+    <div className={'staff staff-system-' + workspace}>
       <header className="staff-masthead">
-        <div><strong>NeverLost</strong><span>Staff workspace</span></div>
+        <strong>Clinical systems</strong>
         <nav aria-label="Staff workstations">
           {Object.entries(workspaceNames).map(([id, name]) => (
             <button key={id} type="button" aria-current={workspace === id ? 'page' : undefined} onClick={() => openWorkspace(id)}>
@@ -183,101 +183,157 @@ export default function Staff({ onShare }) {
             </button>
           ))}
         </nav>
+        <a className="staff-presenter-link" href="/">Presenter</a>
       </header>
 
-      <main ref={mainRef} className={'staff-main staff-view-' + workspace} data-privacy-screen={workspace} data-privacy-state={screenState} data-privacy-case={referral.reference}>
+      <main ref={mainRef} className="staff-main" data-privacy-screen={workspace} data-privacy-state={screenState} data-privacy-case={referral.reference}>
         {workspace === 'gp' && (
           <>
-            <header className="staff-heading">
-              <div><p>Primary care</p><h1 tabIndex={-1}>GP record</h1></div>
-              <span className="staff-reference">Referral {referral.reference}</span>
-            </header>
-            <div className="staff-gp-grid">
-              <section className="staff-panel" aria-labelledby="staff-gp-referral">
-                <h2 id="staff-gp-referral">Outgoing referral</h2>
-                <RecordFields entries={[
-                  ['Reference', referral.reference],
-                  ['Service requested', referral.service],
-                  ['Reason for referral', referral.reason],
-                  ['Responsible team', 'Provider bookings'],
-                ]} />
-              </section>
-              <aside className="staff-notice">
-                <h2>Booking passed to provider</h2>
-                <p>No appointment was available in e-Referral. The provider now owns the booking.</p>
-                <button type="button" className="staff-primary" data-testid="staff-open-referral" data-privacy-action="open-referral" onClick={() => openReferral('open-referral')}>Open referral</button>
-              </aside>
+            <div className="staff-system-bar">
+              <strong>GP clinical record</strong>
+              <span>NHS Primary Care</span>
+            </div>
+            <div className="staff-record-context">
+              <h1 tabIndex={-1}>GP record</h1>
+              <span>Referral reference <b>{referral.reference}</b></span>
+            </div>
+            <div className="staff-gp-layout">
+              <nav className="staff-record-sections" aria-label="Record sections">
+                <h2>Record sections</h2>
+                <a href="#staff-gp-referral" aria-current="location">Referrals</a>
+                <a href="#staff-referral-activity">Referral activity</a>
+                <a href="#staff-booking-handover">Booking handover</a>
+              </nav>
+              <div className="staff-gp-content">
+                <section className="staff-panel" aria-labelledby="staff-gp-referral">
+                  <h2 className="staff-panel-title" id="staff-gp-referral">Outgoing referral</h2>
+                  <div className="staff-panel-body">
+                    <RecordFields entries={[
+                      ['Reference', referral.reference],
+                      ['Specialty', referral.service],
+                      ['Reason for referral', referral.reason],
+                      ['Referred to', referral.provider],
+                      ['Responsible team', 'Provider bookings'],
+                    ]} />
+                  </div>
+                </section>
+                <aside className="staff-notice" aria-labelledby="staff-booking-handover">
+                  <h2 id="staff-booking-handover">Booking passed to provider</h2>
+                  <p>No appointment was available in e-Referral. The provider now owns the booking.</p>
+                  <button type="button" className="staff-primary" data-testid="staff-open-referral" data-privacy-action="open-referral" onClick={() => openReferral('open-referral')}>Open referral</button>
+                </aside>
+                <section className="staff-panel staff-referral-activity" aria-labelledby="staff-referral-activity">
+                  <h2 className="staff-panel-title" id="staff-referral-activity">Referral activity</h2>
+                  <div className="staff-table-scroll">
+                    <table>
+                      <thead><tr><th scope="col">Entry</th><th scope="col">Recorded in</th><th scope="col">Outcome</th></tr></thead>
+                      <tbody>
+                        <tr><th scope="row">Referral sent</th><td>GP record</td><td>{referral.service}</td></tr>
+                        <tr><th scope="row">Booking request</th><td>NHS e-Referral Service</td><td>Passed to provider</td></tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </section>
+              </div>
             </div>
           </>
         )}
 
         {workspace === 'referral' && (
           <>
-            <header className="staff-heading">
-              <div><p>e-Referral</p><h1 tabIndex={-1}>Referral worklist</h1></div>
-              <span className="staff-reference">{referral.provider}</span>
-            </header>
+            <div className="staff-system-bar">
+              <strong>NHS e-Referral Service</strong>
+              <span>Provider worklists</span>
+            </div>
+            <p className="staff-worklist-path">Referrals <b aria-hidden="true">›</b> Provider worklists <b aria-hidden="true">›</b> {referral.queue}</p>
+            <div className="staff-record-context">
+              <h1 tabIndex={-1}>Referral worklist</h1>
+              <span>Provider <b>{referral.provider}</b></span>
+            </div>
             <section className="staff-panel staff-worklist" aria-labelledby="staff-worklist-heading">
-              <h2 id="staff-worklist-heading">{referral.queue}</h2>
+              <h2 className="staff-panel-title" id="staff-worklist-heading">{referral.queue}</h2>
               <div className="staff-table-scroll">
                 <table>
-                  <thead><tr><th scope="col">Referral</th><th scope="col">Service</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
+                  <thead><tr><th scope="col">Referral</th><th scope="col">Specialty</th><th scope="col">Provider</th><th scope="col">Status</th><th scope="col">Action</th></tr></thead>
                   <tbody>
                     <tr>
                       <th scope="row">Referral {referral.reference}</th>
                       <td>{referral.service}</td>
+                      <td>{referral.provider}</td>
                       <td><span className="staff-queue-status">{accepted ? 'Accepted for booking' : 'Awaiting provider booking'}</span></td>
                       <td><button className="staff-primary" type="button" data-testid="staff-accept-referral" data-privacy-action={accepted ? 'open-diary' : 'accept-referral'} onClick={acceptReferral}>{accepted ? 'Open provider diary' : 'Accept for booking'}</button></td>
                     </tr>
                   </tbody>
                 </table>
               </div>
+              <p className="staff-result-count">Showing 1 referral</p>
             </section>
           </>
         )}
 
         {workspace === 'diary' && (
           <>
-            <header className="staff-heading">
-              <div><p>{referral.provider}</p><h1 tabIndex={-1}>Provider diary</h1></div>
-              <span className="staff-reference">Referral {referral.reference}</span>
-            </header>
+            <div className="staff-system-bar">
+              <div><strong>{referral.provider}</strong><span>Outpatient scheduling</span></div>
+              <span>NHS Outpatient Services</span>
+            </div>
+            <div className="staff-record-context">
+              <h1 tabIndex={-1}>Provider diary</h1>
+              <span>Referral reference <b>{referral.reference}</b></span>
+            </div>
             {!accepted && (
               <section className="staff-panel staff-diary-empty">
-                <h2>No active booking</h2>
-                <button type="button" className="staff-primary" data-privacy-action="open-worklist" onClick={() => openReferral('open-worklist')}>Open referral worklist</button>
+                <h2 className="staff-panel-title">No active booking</h2>
+                <div className="staff-panel-body">
+                  <button type="button" className="staff-primary" data-privacy-action="open-worklist" onClick={() => openReferral('open-worklist')}>Open referral worklist</button>
+                </div>
               </section>
             )}
             {accepted && (
               <div className="staff-diary-grid">
                 <section className="staff-panel" aria-labelledby="staff-slots">
-                  <h2 id="staff-slots">Cardiology appointments</h2>
-                  <p className="staff-date">Wednesday 9 December</p>
+                  <h2 className="staff-panel-title" id="staff-slots">Cardiology appointments</h2>
+                  <div className="staff-diary-date">
+                    <span>Clinic date</span>
+                    <strong>Wednesday 9 December</strong>
+                  </div>
                   <fieldset className="staff-slots" disabled={Boolean(expected)}>
                     <legend>Choose a slot</legend>
+                    <div className="staff-slot staff-slot-head" aria-hidden="true"><span></span><span>Time</span><span>Room</span><span>Status</span></div>
                     {slots.map(slot => (
                       <label key={slot.id} className="staff-slot" data-selected={slot.id === slotId || undefined}>
                         <input type="radio" name="provider-slot" value={slot.id} checked={slot.id === slotId} onChange={() => { if (allows('select-1040')) setSlotId(slot.id); }} data-testid="staff-slot-1040" data-privacy-action={expected ? undefined : 'select-1040'} />
-                        <strong>{slot.time}</strong><span>{slot.room}</span>
+                        <strong>{slot.time}</strong><span>{slot.room}</span><span className="staff-slot-status">{expected ? 'Booked' : 'Available'}</span>
                       </label>
                     ))}
-                    <div className="staff-slot staff-unavailable"><strong>11:20</strong><span>Unavailable</span></div>
+                    <div className="staff-slot staff-unavailable"><span></span><strong>11:20</strong><span>Clinic 2</span><span>Unavailable</span></div>
                   </fieldset>
-                  {!expected && <button type="button" className="staff-primary" data-testid="staff-save-appointment" data-privacy-action={slotId ? 'save-appointment' : undefined} disabled={!slotId} onClick={saveAppointment}>Save appointment</button>}
-                  {expected && <p className="staff-booked">Booking saved · {expected.time}</p>}
+                  <div className="staff-panel-actions">
+                    {!expected && <button type="button" className="staff-primary" data-testid="staff-save-appointment" data-privacy-action={slotId ? 'save-appointment' : undefined} disabled={!slotId} onClick={saveAppointment}>Save appointment</button>}
+                    {expected && <p className="staff-booked">Booking saved · {expected.time}</p>}
+                  </div>
                 </section>
                 <section className="staff-panel staff-readback" aria-labelledby="staff-read-back">
-                  <h2 id="staff-read-back">Booking verification</h2>
-                  {!expected && <p>Save a booking to check it against the provider diary.</p>}
-                  {expected && !opened && <button type="button" className="staff-secondary" data-testid="staff-find-appointment" data-privacy-action="find-appointment" onClick={findAppointment}>Find appointment</button>}
-                  {opened && <RecordFields entries={[
-                    ['Referral', opened.reference],
-                    ['Appointment', opened.date + ' · ' + opened.time],
-                    ['Service', opened.service],
-                    ['Booking reference', opened.bookingId],
-                  ]} />}
-                  {opened && !verified && <button type="button" className="staff-primary" data-testid="staff-verify-appointment" data-privacy-action="verify-appointment" onClick={verifyAppointment}>Verify booking</button>}
-                  {verified && <p className="staff-verified">Booking verified</p>}
+                  <h2 className="staff-panel-title" id="staff-read-back">Booking verification</h2>
+                  <div className="staff-panel-body">
+                    {!expected && <p>Save a booking to check it against the provider diary.</p>}
+                    {expected && !opened && (
+                      <>
+                        <p>Search the diary for the saved appointment for {referral.reference}.</p>
+                        <button type="button" className="staff-secondary" data-testid="staff-find-appointment" data-privacy-action="find-appointment" onClick={findAppointment}>Find appointment</button>
+                      </>
+                    )}
+                    {opened && <RecordFields entries={[
+                      ['Referral', opened.reference],
+                      ['Appointment', opened.date + ' · ' + opened.time],
+                      ['Service', opened.service],
+                      ['Provider', opened.provider],
+                      ['Room', opened.room],
+                      ['Booking reference', opened.bookingId],
+                    ]} />}
+                    {opened && !verified && <button type="button" className="staff-primary" data-testid="staff-verify-appointment" data-privacy-action="verify-appointment" onClick={verifyAppointment}>Verify booking</button>}
+                    {verified && <p className="staff-verified">Booking verified</p>}
+                  </div>
                 </section>
               </div>
             )}

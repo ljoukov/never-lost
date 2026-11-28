@@ -28,6 +28,8 @@ A GP referral can be sent before a specialist appointment is booked. A patient i
 
 ## Follow a referral from the GP to the patient
 
+The staff workstation opens the **GP clinical record**, then hands the referral to the **NHS e-Referral Service** worklist and **Riverside Outpatients** diary. The handoff follows an indirect booking example where the provider takes over booking. [NHS England provider booking guidance](https://digital.nhs.uk/services/e-referral-service/document-library/independent-sector-provider-guidance#how-will-patients-book-their-appointments)
+
 ![Referral diagram showing the GP record, referral acceptance, provider diary verification and the patient's signed link](assets/readme/diagrams/referral-flow.png)
 
 [Editable Excalidraw source](assets/readme/diagrams/referral-flow.excalidraw)
@@ -36,7 +38,16 @@ A GP referral can be sent before a specialist appointment is booked. A patient i
 2. Select **10:40** and **Save appointment**. Choose **Find appointment** to reopen the diary record and review the reference, slot and room. **Verify booking** checks that the stored record matches the intended booking.
 3. **Human in the loop.** After the diary match, a staff member chooses **Publish patient update** to share the confirmed appointment by QR or link. The signed demo receipt lasts eight hours.
 
-![Hosted staff workstation after verifying the 10:40 cardiology booking, with Publish patient update available](assets/readme/screenshots/referral-verified.jpg)
+<details>
+<summary>See the GP clinical record and NHS e-Referral worklist</summary>
+
+![GP clinical record showing the outgoing cardiology referral and provider handover](assets/readme/screenshots/gp-clinical-record.jpg)
+
+![NHS e-Referral Service worklist showing R-2048 awaiting booking](assets/readme/screenshots/nhs-referral-worklist.jpg)
+
+</details>
+
+![Provider diary showing the verified 10:40 cardiology booking, with Publish patient update available](assets/readme/screenshots/referral-verified.jpg)
 
 <details>
 <summary>See the published appointment on the patient’s phone</summary>
@@ -76,7 +87,9 @@ In the presenter, **Show QR** shares a standard view. With the private presenter
 
 The hosted workstation contains an identifier-free fictional referral and runs independently of NHS systems. The [local action guard](automation/privacy-filter.mjs) reads designated screen, state, case and control attributes. It keeps the observation in the browser and rejects unexpected values. The H cloud browser opens the identifier-free demo directly. Clinical use would require filtering at the Trust boundary before any content reaches a remote agent.
 
-The [Python runner](automation/h-workstation.py) configures an ephemeral [H Workstation](https://hub.hcompany.ai/agents-api/workstation) to verify the booking on the approved host. The agent stops after downloading booking evidence. The runner checks the expected referral, time, outcome and per-run challenge in the JSON. A staff member controls publication separately. The runner plan was checked. A live H session remains unverified.
+In the live H Platform run, the visual cloud browser operated the GP clinical record, NHS e-Referral worklist and Riverside provider diary. The agent verified booking `BOOK-DEC09-1040` for referral `R-2048` at **10:40** and attached the challenge-bound JSON receipt. A staff member controls publication separately. [H Platform session](https://platform.hcompany.ai/agents/sessions/783010fe-0a45-475f-abce-6ca898e999c6)
+
+The optional [Python runner](automation/h-workstation.py) configures an ephemeral [H Workstation](https://hub.hcompany.ai/agents-api/workstation) to verify the same booking on the approved host. It checks the expected referral, time, outcome and per-run challenge in the downloaded JSON. The SDK runner was checked in plan mode.
 
 ```sh
 python3 automation/h-workstation.py --url https://neverlost-care-journey.vercel.app/staff

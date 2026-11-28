@@ -178,11 +178,12 @@ function PatientRoute({ caseId }) {
 
 export default function App() {
   const path = location.pathname.replace(/\/$/, '') || '/';
+  if (path === '/staff') return <StaffRoute />;
+
   const caseId = path.startsWith('/patient/') ? path.slice('/patient/'.length) : '';
   return <>
     <Header />
-    {path === '/staff' ? <StaffRoute /> :
-      Object.hasOwn(cases, caseId) ? <PatientRoute caseId={caseId} /> :
+    {Object.hasOwn(cases, caseId) ? <PatientRoute caseId={caseId} /> :
       path === '/' ? <Home /> :
       <main className="live-shell"><h1>Page unavailable</h1><a href="/">Patient care updates</a></main>}
   </>;

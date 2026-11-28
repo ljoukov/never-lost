@@ -74,12 +74,15 @@ def agent_spec(url):
 
 def booking_prompt(url, challenge):
     return (
-        f"Open {url}?proof={challenge} in the Workstation browser. Confirm referral {REFERRAL} "
-        "is displayed. Click Open referral, then Accept for booking. Select the 10:40 slot "
-        "and click Save appointment once. Reopen the saved record using Find appointment and click "
-        "Verify booking. Confirm that Booking verified appears for R-2048 at 10:40. Then click "
-        "Download booking receipt exactly once. Leave the browser on that status. If any expected "
-        "control, time or status is missing, stop and report that the booking is unverified."
+        f"Your first browser action must be Navigate to {url}?proof={challenge}. "
+        "Load the complete URL before clicking any control, even if the GP record is already visible. "
+        f"Confirm referral {REFERRAL} on the NHS Primary Care GP clinical record and click Open referral. "
+        "On the NHS e-Referral Service worklist, confirm the Cardiology row and click Accept for booking. "
+        "In the Riverside Outpatients provider diary, select 10:40 in Clinic 2 and click Save appointment "
+        "once. Reopen the saved record using Find appointment and click Verify booking. Confirm Booking "
+        "verified, R-2048, 10:40 and BOOK-DEC09-1040. Download booking receipt exactly once. Leave the "
+        "verified diary open for staff to publish the patient update. If any expected screen, control, "
+        "time or status is missing, stop there and report which checkpoint failed."
     )
 
 

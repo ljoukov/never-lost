@@ -81,13 +81,15 @@ In the presenter, **Show QR** shares a standard view. With the private presenter
 
 ## Workstation automation and privacy
 
+In the live H Platform run, the visual cloud browser operated the GP clinical record, NHS e-Referral worklist and Riverside provider diary. The agent verified booking `BOOK-DEC09-1040` for referral `R-2048` at **10:40** and attached the challenge-bound JSON receipt. A staff member controls publication separately. [H Platform session](https://platform.hcompany.ai/agents/sessions/783010fe-0a45-475f-abce-6ca898e999c6)
+
+![Recording of the H Platform agent opening the GP referral, accepting it in the NHS e-Referral worklist, and verifying the 10:40 booking in the provider diary](assets/readme/h-platform-demo.gif)
+
 ![Privacy diagram showing local allowlisted screen attributes and the separate optional H Workstation flow with a challenge-bound download](assets/readme/diagrams/privacy-and-workstation.png)
 
 [Editable Excalidraw source](assets/readme/diagrams/privacy-and-workstation.excalidraw)
 
 The hosted workstation contains an identifier-free fictional referral and runs independently of NHS systems. The [local action guard](automation/privacy-filter.mjs) reads designated screen, state, case and control attributes. It keeps the observation in the browser and rejects unexpected values. The H cloud browser opens the identifier-free demo directly. Clinical use would require filtering at the Trust boundary before any content reaches a remote agent.
-
-In the live H Platform run, the visual cloud browser operated the GP clinical record, NHS e-Referral worklist and Riverside provider diary. The agent verified booking `BOOK-DEC09-1040` for referral `R-2048` at **10:40** and attached the challenge-bound JSON receipt. A staff member controls publication separately. [H Platform session](https://platform.hcompany.ai/agents/sessions/783010fe-0a45-475f-abce-6ca898e999c6)
 
 The optional [Python runner](automation/h-workstation.py) configures an ephemeral [H Workstation](https://hub.hcompany.ai/agents-api/workstation) to verify the same booking on the approved host. It checks the expected referral, time, outcome and per-run challenge in the downloaded JSON. The SDK runner was checked in plan mode.
 

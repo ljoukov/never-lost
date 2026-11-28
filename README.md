@@ -1,35 +1,98 @@
-# NeverLost care updates
+# NeverLost
 
-- [Presenter and QR codes](https://neverlost-care-journey.vercel.app/)
-- [Staff workstation](https://neverlost-care-journey.vercel.app/staff)
-- Patient views for [A&E](https://neverlost-care-journey.vercel.app/patient/ae), [surgery preparation](https://neverlost-care-journey.vercel.app/patient/ward), and [GP referral](https://neverlost-care-journey.vercel.app/patient/gp).
+![NeverLost cover showing a patient checking her phone in a bright outpatient waiting area](assets/readme/neverlost-cover.webp)
 
-## Present
+A GP referral can be sent before a specialist appointment is booked. A patient in A&E or on a ward can face the same uncertainty about what happens next. NeverLost turns each care status into a phone view that shows what has happened, what is still pending and what the patient can do now. Staff review the booking and control when the patient update is shared.
 
-Choose **Show QR** to share a standard view. To use OpenAI, choose a care journey, enter the private presenter code and select **Generate and show QR**. The signed link carries the generated selection for two hours. Generate the ward view shortly before presenting to enable the AI-generated voice for 20 minutes. A device read-out and larger text are also available.
+[Open the presenter](https://neverlost-care-journey.vercel.app/) · [Try the staff workstation](https://neverlost-care-journey.vercel.app/staff)
 
-From the staff workstation, open referral **R-2048**, accept it, select **10:40**, and save. Select **Find appointment** and **Verify booking** to check the stored diary record. **Publish patient update** then provides the patient link, QR and the option to generate a view for the booked state.
+## Three patient journeys
 
-## H-platform and privacy
+<table>
+  <tr>
+    <th scope="col"><a href="https://neverlost-care-journey.vercel.app/patient/ae">A&amp;E waiting</a></th>
+    <th scope="col"><a href="https://neverlost-care-journey.vercel.app/patient/ward">Surgery preparation</a></th>
+    <th scope="col"><a href="https://neverlost-care-journey.vercel.app/patient/gp">GP referral</a></th>
+  </tr>
+  <tr>
+    <td><img src="assets/readme/screenshots/ae-waiting.jpg" width="240" alt="A&amp;E patient view showing a 25–40 minute estimate and the next action"></td>
+    <td><img src="assets/readme/screenshots/ward-accessible.jpg" width="240" alt="Ward patient view with Larger text enabled and a Use device voice control"></td>
+    <td><img src="assets/readme/screenshots/gp-referral.jpg" width="240" alt="GP patient view showing that the cardiology referral is waiting for a booking"></td>
+  </tr>
+  <tr>
+    <td>Estimated wait and one immediate action for a quick check under stress.</td>
+    <td>Preparation status, larger text and spoken playback for low-vision or eyes-free use.</td>
+    <td>Who owns the next step and whether the appointment is confirmed.</td>
+  </tr>
+</table>
 
-The hosted workstation uses fictional, identifier-free records, including the opaque reference R-2048. It contains no NHS connection or patient-input fields. The local privacy guard constructs an observation from allowlisted screen, state, referral and action values. It rejects unknown page states and unauthorised actions. It does not ingest or forward pixels, raw DOM, page text, history or personal identifiers. For a real clinical workstation the guard belongs on the Trust-controlled boundary. Only a clean structured observation should leave it. H Workstation automation is scoped to the hosted fixture.
+## Follow a referral from the GP to the patient
 
-The optional runner creates a Vercel-origin-bound H Company agent, books the referral and independently checks a challenge-bound browser download. The H account was unavailable and a live H session was not run.
+![Referral diagram showing the GP record, referral acceptance, provider diary verification and the patient's signed link](assets/readme/diagrams/referral-flow.png)
+
+[Editable Excalidraw source](assets/readme/diagrams/referral-flow.excalidraw)
+
+1. In the [staff workstation](https://neverlost-care-journey.vercel.app/staff), open referral **R-2048** and select **Accept for booking**.
+2. Select **10:40** and **Save appointment**. Choose **Find appointment** to reopen the diary record and review the reference, slot and room. **Verify booking** checks that the stored record matches the intended booking.
+3. **Human in the loop.** After the diary match, a staff member chooses **Publish patient update** to share the confirmed appointment by QR or link. The signed demo receipt lasts eight hours.
+
+![Hosted staff workstation after verifying the 10:40 cardiology booking, with Publish patient update available](assets/readme/screenshots/referral-verified.jpg)
+
+<details>
+<summary>See the published appointment on the patient’s phone</summary>
+
+<img src="assets/readme/screenshots/gp-booked.jpg" width="300" alt="The published cardiology appointment for Wednesday 9 December at 10:40 with the next action">
+
+</details>
+
+## Share a patient view
+
+In the presenter, **Show QR** shares a standard view. With the private presenter code, **Generate and show QR** adapts the copy and step order for the selected journey. Generated links last two hours. A generated ward link can play OpenAI narration for the first 20 minutes. Device voice is available on the ward view.
+
+<details>
+<summary>Presenter screenshot with a scannable A&amp;E QR</summary>
+
+![Hosted presenter showing the standard A&amp;E QR code and its patient view link](assets/readme/screenshots/presenter-qr.jpg)
+
+</details>
+
+## Application architecture
+
+![Architecture diagram showing React, the Node API, OpenAI Responses and ward speech, and the signed QR link back to the patient](assets/readme/diagrams/patient-view-architecture.png)
+
+[Editable Excalidraw source](assets/readme/diagrams/patient-view-architecture.excalidraw)
+
+- **React and Vite** render the staff, presenter and patient screens. The staff demo saves the diary record in the browser and reads it back before enabling publication.
+- **Node API** handlers run on Vercel and on the local server. The server signs generated selections and demo booking receipts. Opening a signed view validates the token and resolves the approved content.
+- **OpenAI Responses** selects title, summary and action indexes and orders approved step IDs. The server validates the selection. Appointment details, wait estimates and clinical copy come from the case definitions. **OpenAI text-to-speech** reads the approved ward script.
+
+[Case definitions](lib/cases.js) · [OpenAI integration](lib/ai.js) · [Token signing](lib/tokens.js)
+
+## Workstation automation and privacy
+
+![Privacy diagram showing local allowlisted screen attributes and the separate optional H Workstation flow with a challenge-bound download](assets/readme/diagrams/privacy-and-workstation.png)
+
+[Editable Excalidraw source](assets/readme/diagrams/privacy-and-workstation.excalidraw)
+
+The hosted workstation contains an identifier-free fictional referral and runs independently of NHS systems. The [local action guard](automation/privacy-filter.mjs) reads designated screen, state, case and control attributes. It keeps the observation in the browser and rejects unexpected values. The H cloud browser opens the identifier-free demo directly. Clinical use would require filtering at the Trust boundary before any content reaches a remote agent.
+
+The [Python runner](automation/h-workstation.py) configures an ephemeral [H Workstation](https://hub.hcompany.ai/agents-api/workstation) to verify the booking on the approved host. The agent stops after downloading booking evidence. The runner checks the expected referral, time, outcome and per-run challenge in the JSON. A staff member controls publication separately. The runner plan was checked. A live H session remains unverified.
 
 ```sh
 python3 automation/h-workstation.py --url https://neverlost-care-journey.vercel.app/staff
 ```
 
-With authorised access, add `--allowed-host neverlost-care-journey.vercel.app --live` and provide `HAI_API_KEY` through the environment. The runner uses the official `hai-agents` SDK. The tab-visible booking status is independently checked before issuing the receipt.
+To run the hosted automation with authorised access, install `hai-agents`, provide `HAI_API_KEY` in the environment and add `--allowed-host neverlost-care-journey.vercel.app --live`.
 
-## Local development
+## Run locally
 
 ```sh
 npm ci
 npm start
-node --test automation/privacy-filter.test.mjs
 ```
 
-The local server runs on port 8767. For live generation configure `OPENAI_API_KEY` and `NEVERLOST_PRESENTER_CODE` in the server environment. Vercel also requires the server-only `NEVERLOST_SIGNING_SECRET`. Never put keys in the browser bundle or patient link.
+Open [localhost:8767](http://localhost:8767/). The three standard patient views work without an API key. Set server-side `OPENAI_API_KEY` and `NEVERLOST_PRESENTER_CODE` to enable generation. Set `NEVERLOST_SIGNING_SECRET` on Vercel or to keep local links valid across restarts.
 
-OpenAI selects from approved scenario-specific labels, copy and step order. The React layout and data fields are controlled, and the model cannot change appointment times, wait estimates or clinical facts. The ward narration uses an approved script. The public website, live generation for all three scenarios, signed GP booking view, and MP3 output were verified.
+```sh
+node --test automation/privacy-filter.test.mjs
+```
